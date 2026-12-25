@@ -14,6 +14,7 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
 h1{font-size:22px;line-height:1.3;margin:0}h1 small{font-size:14px;font-weight:400;color:var(--soft)}a{color:var(--gold)}
 button,.btn{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 16px;display:inline-grid;place-items:center;text-align:center}
 .main{background:var(--gold);color:#2b2413;border-color:var(--gold);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
 :focus-visible,.btn:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 #stage{position:relative;aspect-ratio:1/1.06;max-height:62vh;width:100%;border-radius:12px;overflow:hidden;background:#141a28}
 video{width:100%;height:100%;object-fit:cover;display:block}
@@ -34,7 +35,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 </style></head><body><main>
 <header><h1>扫描圣遗物 <small>测试版</small></h1><a href="../">计算器</a></header>
 <div id="stage"><video id="cam" playsinline muted autoplay></video><div id="frame" hidden></div>
-<div id="start"><button type="button" class="main" id="open">打开相机</button><p>第一次要下载约 10 MB，之后不用再下载。</p><p>画面只在这台手机里处理，不会上传。</p></div></div>
+<div id="start"><button type="button" class="main" id="open" disabled>打开相机</button><p>第一次要下载约 10 MB，之后不用再下载。</p><p>画面只在这台手机里处理，不会上传。</p></div></div>
 <progress id="load" max="100" value="0" aria-label="下载进度" hidden></progress>
 <p id="hint" role="status" aria-live="polite">把圣遗物卡片放进框里，从名字到四条副词条都要看得到。</p>
 <p class="err" id="err" role="alert" hidden></p>

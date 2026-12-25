@@ -85,4 +85,4 @@ async function still(f){if(!f)return;if(on)stop();fail('');hint('正在读截图
  if(s.done){finish(s,d);hint('读好了')}else{draw(s);hint('有几项没读到。请截到整张卡片，再试一次。')}}
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';still(f)};
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f)still(f)});
-$('open').onclick=open;$('stop').onclick=()=>stop('相机关了。');tally();
+$('open').onclick=open;$('stop').onclick=()=>stop('相机关了。');tally();$('open').disabled=false;
