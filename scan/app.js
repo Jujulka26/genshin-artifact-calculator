@@ -66,8 +66,8 @@ function draw(s){now=s;const row=(a,b,ok)=>{const d=el('div'),v=el('dd',ok?'':'w
   ...s.subs.map(x=>row(NAME[x.k]+(x.wait?'（待激活）':''),['em','atk','hp','def'].includes(x.k)?String(x.v):x.v.toFixed(1)+'%',x.sure)));
  $('card').hidden=false;const n=s.set&&!FIVE.includes(s.set)?'这套没有五星，计算器里没有。':'';$('note').textContent=n;$('note').hidden=!n;$('after').hidden=!s.done;$('calc').hidden=!!n}
 // 交给计算器：用它自己保存的格式，打开就是这一件
-$('calc').onclick=()=>{const s=now;if(!s?.done)return;const subs=s.subs.filter(x=>!x.wait).map(x=>[x.k,String(x.v)]);while(subs.length<4)subs.push(['','']);
- save('artifact-calc-1',{set:s.set,slot:s.slot,main:s.main,level:Math.floor(s.level/4)*4,subs});location.href='../'};
+$('calc').onclick=()=>{const s=now;if(!s?.done)return;const wait=s.subs.some(x=>x.wait),subs=[...s.subs].sort((a,b)=>!!a.wait-!!b.wait).map(x=>[x.k,String(x.v)]);while(subs.length<4)subs.push(['','']);
+ save('artifact-calc-1',{set:s.set,slot:s.slot,main:s.main,level:Math.floor(s.level/4)*4,subs,wait});location.href='../'};
 
 // ---------- 截图 ----------
 async function still(f){if(!f)return;if(on)stop();fail('');hint('正在读截图…');
