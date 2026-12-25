@@ -4,15 +4,17 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>扫描圣遗物（测试版）</title>
+<title>扫描圣遗物</title>
 <style>
 :root{color-scheme:dark;--ground:#232b3e;--panel:#2e3850;--line:#46526f;--text:#f1ede3;--soft:#b9c0d0;--gold:#e9c46a;--paper:#ede6d9;--ink:#3b4255;--good:#7fd1a0;--bad:#f08a78}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--ground);color:var(--text);font:16px/1.55 "HYWenHei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
 main{max-width:520px;margin:auto;padding:14px 14px calc(32px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
-h1{font-size:22px;line-height:1.3;margin:0}h1 small{font-size:14px;font-weight:400;color:var(--soft)}a{color:var(--gold)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+h1{font-size:22px;line-height:1.3;margin:0}a{color:var(--gold)}
 button,.btn{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 16px;display:inline-grid;place-items:center;text-align:center}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;text-decoration:none;color:var(--text);white-space:nowrap}.back span{font-size:26px;line-height:1;margin-top:-4px}
+h1{text-align:right}
 .main{background:var(--gold);color:#2b2413;border-color:var(--gold);font-weight:700}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible,.btn:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
@@ -27,23 +29,19 @@ progress{width:100%;height:8px;accent-color:var(--gold)}
 dt,dd{margin:0}dd{font-weight:700;font-variant-numeric:tabular-nums}.wait{color:#76736c;font-weight:400}
 .note{margin:8px 0 0;font-size:14px;color:#8a3a26}
 .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
-#tally{color:var(--soft);font-size:14px;margin:10px 0 0;text-align:center}
+.lic{margin:28px 0 0;text-align:center;font-size:13px}.lic a{color:var(--soft)}
 .err{background:#4a3a26;color:#ffe3ad;border-radius:8px;padding:12px 14px;margin:10px 0}
-details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;min-height:44px;font-weight:700}details li,details p{color:#d6dae4}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
-<header><h1>扫描圣遗物 <small>测试版</small></h1><a href="../">计算器</a></header>
+<header><a class="btn back" href="../"><span aria-hidden="true">‹</span>返回计算器</a><h1>扫描圣遗物</h1></header>
 <div id="stage"><video id="cam" playsinline muted autoplay></video><div id="frame" hidden></div>
-<div id="start"><button type="button" class="main" id="open" disabled>打开相机</button><p>第一次要下载约 10 MB，之后不用再下载。</p><p>画面只在这台手机里处理，不会上传。</p></div></div>
+<div id="start"><button type="button" class="main" id="open" disabled>打开相机</button><p>第一次要下载约 10 MB</p></div></div>
 <progress id="load" max="100" value="0" aria-label="下载进度" hidden></progress>
-<p id="hint" role="status" aria-live="polite">把圣遗物卡片放进框里，从名字到四条副词条都要看得到。</p>
+<p id="hint" role="status" aria-live="polite">把整张圣遗物卡片放进框里</p>
 <p class="err" id="err" role="alert" hidden></p>
 <section class="card" id="card" hidden><h2 id="name"></h2><dl id="list"></dl><p class="note" id="note" hidden></p></section>
-<div id="after" hidden><div class="row"><button type="button" class="main" id="calc">看值不值得留</button></div>
-<div class="row"><button type="button" id="right">读对了</button><button type="button" id="wrong">有错</button></div></div>
-<p id="tally"></p>
+<div id="after" hidden><div class="row"><button type="button" class="main" id="calc">看值不值得留</button></div></div>
 <div class="row"><label class="btn">选一张截图<input type="file" id="file" accept="image/*"></label><button type="button" id="stop" hidden>关掉相机</button></div>
-<details><summary>怎么扫比较准？</summary><ul><li>游戏手机把亮度调到一半左右，太亮会反光。</li><li>两台手机尽量平行，让卡片填满框。</li><li>看到波浪纹，就稍微靠近或离远一点。</li><li>扫完一件，直接在游戏里点下一件，这里会自己换。</li></ul>
-<p><button type="button" id="copy">复制测试记录</button></p><p>文字识别：<a href="LICENSES.txt">PaddleOCR 和 ONNX Runtime</a></p></details>
+<p class="lic"><a href="LICENSES.txt">文字识别的开源许可</a></p>
 </main><script type="module" src="app.js"></script></body></html>

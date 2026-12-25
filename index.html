@@ -20,6 +20,7 @@ button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--l
 .cols{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;align-items:start}
 .card{background:var(--paper);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 14px 34px #0006}
 .top{background:linear-gradient(120deg,#6d4631,#b47a42 75%,#d09a55);color:#fff;padding:14px 16px 12px}
+#scan{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-bottom:10px;border-radius:8px;background:#fff;color:#6d4631;font-weight:700;text-decoration:none}
 #pick{display:flex;align-items:center;gap:12px;width:100%;background:#0002;border:1px solid #fff5;color:#fff;text-align:left;padding:8px 12px;font-size:19px;font-weight:700}
 #pick img{width:60px;height:60px}#pick span{flex:1}#pick small{font-size:14px;font-weight:400}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;border:0;padding:0;margin:12px 0 0}
@@ -72,7 +73,8 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;color:v
 <p class="warn" id="warn"></p>
 <div class="cols">
 <form class="card" id="form" autocomplete="off">
- <div class="top"><button type="button" id="pick"><img alt="" id="pimg"><span id="pname"></span><small>换套装</small></button>
+ <div class="top"><a id="scan" href="scan/#open"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>扫描圣遗物</a>
+ <button type="button" id="pick"><img alt="" id="pimg"><span id="pname"></span><small>换套装</small></button>
  <div class="seg" role="radiogroup" aria-label="部位" id="slots"></div></div>
  <div class="body"><p class="lab">主词条</p><div class="txt big" id="mainbox"><span id="fixed"></span><select id="main" aria-label="主词条"></select></div>
  <p class="lab">等级</p><div class="seg" role="radiogroup" aria-label="等级" id="levels" style="margin-top:4px"></div>
@@ -232,6 +234,7 @@ const peek=()=>{const [b,s]=$('peek').children,n=$('n1').textContent;b.textConte
 new MutationObserver(peek).observe($('verdict').parentElement,{childList:true,subtree:true});
 new IntersectionObserver(([e])=>{$('peek').hidden=e.isIntersecting||e.boundingClientRect.top<0}).observe($('verdict'));
 $('peek').onclick=()=>$('verdict').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+if(location.protocol==='file:')$('scan').href='https://jujulka26.github.io/genshin-artifact-calculator/scan/#open'; // 电脑里的文件旁边没有扫描页
 $('info').textContent=`${DATA.count} 个角色，${DATA.builds.length} 种配装，更新于 ${DATA.day}`;
 $('warn').textContent=`还有 ${DATA.missing} 个角色没加。显示“不值得留”的，也先锁着，不要马上分解。`;$('warn').hidden=!DATA.missing;
 const boot=d=>{if(d&&d.st)st=d.st;$('slot'+st.slot).checked=true;$('lv'+st.level).checked=true;mains();subs();show()};
