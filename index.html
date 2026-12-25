@@ -49,7 +49,10 @@ details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}summar
 details p,details li{color:#d6dae4;max-width:42em}
 dialog{width:min(720px,calc(100vw - 24px));max-height:86vh;border:0;border-radius:12px;background:var(--panel);color:var(--text);padding:16px}
 .sub small.tip{color:inherit;opacity:.75}
-#fixed{margin:4px 0 0;font-size:18px;font-weight:700}
+.txt{position:relative;display:flex;align-items:center;gap:9px;min-height:46px;border-radius:6px}.txt.big{min-height:44px;font-size:20px;font-weight:700}
+.txt.can::after{content:'';flex:none;width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.body .txt select{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.txt.can:hover{background:#0000000d}.txt:has(:focus-visible){outline:3px solid var(--brown)}
+.txt .none{color:#6b6a68}.sub{border-bottom:1px solid #d3c8b3;padding-bottom:8px}
 .num{position:relative}.num.pct::after{content:'%';position:absolute;right:11px;top:0;line-height:46px;color:#6b6a68;pointer-events:none}.body .num.pct input{padding-right:28px}
 #sets button.on{position:relative;border:2px solid var(--gold);font-weight:700}#sets button.on::after{content:'当前';position:absolute;top:4px;left:4px;background:var(--gold);color:var(--ground);border-radius:4px;padding:0 5px;font-size:12px}
 #none{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
@@ -71,7 +74,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;color:v
 <form class="card" id="form" autocomplete="off">
  <div class="top"><button type="button" id="pick"><img alt="" id="pimg"><span id="pname"></span><small>换套装</small></button>
  <div class="seg" role="radiogroup" aria-label="部位" id="slots"></div></div>
- <div class="body"><p class="lab">主词条</p><select id="main" aria-label="主词条"></select><p id="fixed" hidden></p>
+ <div class="body"><p class="lab">主词条</p><div class="txt big" id="mainbox"><span id="fixed"></span><select id="main" aria-label="主词条"></select></div>
  <p class="lab">等级</p><div class="seg" role="radiogroup" aria-label="等级" id="levels" style="margin-top:4px"></div>
  <p class="lab">副词条（照游戏里的数字填，不用打 %）</p><div id="subs"></div>
  <div class="row"><button type="button" id="clear">清空副词条</button><button type="button" id="undo">撤销清空</button></div></div>
@@ -158,14 +161,14 @@ try{const s=JSON.parse(localStorage.getItem('artifact-calc-1'));if(s&&DATA.sets.
 const seg=(box,name,list,get,set)=>{for(const [v,t] of list){const l=el('label'),i=el('input');i.type='radio';i.name=name;i.id=name+v;i.checked=get()==v;i.onchange=()=>{set(v);show()};l.append(i,t);box.append(l)}};
 seg($('slots'),'slot',Object.keys(SLOT).map(x=>[x,x]),()=>st.slot,v=>{st.slot=v;if(!SLOT[v].includes(st.main))st.main=SLOT[v][0];mains()});
 seg($('levels'),'lv',[0,4,8,12,16,20].map(x=>[x,'+'+x]),()=>st.level,v=>st.level=v);
-function mains(){$('main').replaceChildren(...SLOT[st.slot].map(m=>new Option(m.replace('百分比','%'),m,false,m===st.main)));const one=SLOT[st.slot].length===1;$('main').hidden=one;$('fixed').hidden=!one;$('fixed').textContent=st.main+'（固定）'}
-$('main').onchange=e=>{st.main=e.target.value;show()};
+function mains(){$('main').replaceChildren(...SLOT[st.slot].map(m=>new Option(m.replace('百分比','%'),m,false,m===st.main)));const one=SLOT[st.slot].length===1;$('main').hidden=one;$('mainbox').classList.toggle('can',!one);$('fixed').textContent=st.main.replace('百分比','%')}
+$('main').onchange=e=>{st.main=e.target.value;$('fixed').textContent=st.main.replace('百分比','%');show()};
 function subs(){$('subs').replaceChildren(...st.subs.map((s,i)=>{const d=el('div','sub'),a=el('select'),b=el('input'),w=el('small');a.id='k'+i;b.id='v'+i;w.id='w'+i;w.hidden=true;
  a.setAttribute('aria-label','副词条 '+(i+1));b.setAttribute('aria-label','数值 '+(i+1));b.type='text';b.inputMode='decimal';b.placeholder='数值';
  b.value=s[1];
  a.onchange=()=>{const k=a.value,j=k?st.subs.findIndex(x=>x!==s&&x[0]===k):-1;
   if(j>=0){const o=st.subs[j],x=[...o];o.splice(0,3,s[0],s[1],s[2]||'');s.splice(0,3,x[0],x[1],x[2]||'');b.value=s[1];$('v'+j).value=o[1]}else{s[0]=k;s[2]=''}
-  show();if(k&&!b.value)b.focus()};b.oninput=()=>{s[1]=b.value;later()};const u=el('span','num');u.id='u'+i;u.append(b);d.append(a,u,w);return d}))}
+  show();if(k&&!b.value)b.focus()};b.oninput=()=>{s[1]=b.value;later()};const u=el('span','num');u.id='u'+i;u.append(b);const x=el('div','txt can'),y=el('span');y.id='t'+i;x.append(y,a);d.append(x,u,w);return d}))}
 const PCT=['cr','cd','atkp','hpp','defp','er'];
 // 和主词条一样的副词条不出现；别行已经选了的会标出来，选它就两行对调，所以不会重复
 // 换部位或主词条后撞上的那一行，回到“请选择”，数字留着；s[2] 记住原来的，换回来就恢复
@@ -173,7 +176,7 @@ function choices(){const mk=MAINKEY[st.main],used=new Set(),free=k=>k&&k!==mk&&!
  for(const s of st.subs){if(s[0]&&!free(s[0])){s[2]=s[0];s[0]=''}if(s[0])used.add(s[0])}
  for(const s of st.subs)if(!s[0]&&free(s[2])){s[0]=s[2];s[2]='';used.add(s[0])}
  st.subs.forEach((s,i)=>{const a=$('k'+i),l=[['',String(s[1]).trim()?'请选择':'没有'],...KEYS.filter(k=>k!==mk).map(k=>{const j=st.subs.findIndex(x=>x[0]===k);return[k,NAME[k]+(j<0||j===i?'':`（第 ${j+1} 行已选）`)]})],id=l.join();
-  if(a.dataset.list!==id){a.replaceChildren(...l.map(([k,x])=>new Option(x,k)));a.dataset.list=id}a.value=s[0];$('u'+i).classList.toggle('pct',PCT.includes(s[0])&&!/[%％]/.test(s[1]))})}
+  if(a.dataset.list!==id){a.replaceChildren(...l.map(([k,x])=>new Option(x,k)));a.dataset.list=id}a.value=s[0];const y=$('t'+i);y.textContent=s[0]?NAME[s[0]]:l[0][1];y.className=s[0]?'':'none';$('u'+i).classList.toggle('pct',PCT.includes(s[0])&&!/[%％]/.test(s[1]))})}
 $('clear').onclick=()=>{old=JSON.stringify(st.subs);st.subs=[0,1,2,3].map(()=>['','']);subs();show()};
 $('undo').onclick=()=>{if(old){st.subs=JSON.parse(old);old=null;subs();show();$('clear').focus()}};
 $('pick').onclick=()=>{$('q').value='';list();$('dlg').showModal()};$('shut').onclick=()=>$('dlg').close();
