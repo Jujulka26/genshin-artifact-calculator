@@ -48,6 +48,7 @@ button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--l
 details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;min-height:44px;font-weight:700}
 details p,details li{color:#d6dae4;max-width:42em}
 dialog{width:min(720px,calc(100vw - 24px));max-height:86vh;border:0;border-radius:12px;background:var(--panel);color:var(--text);padding:16px}
+.sub small.tip{color:inherit;opacity:.75}
 dialog.warm{display:block;visibility:hidden;position:fixed;top:0;left:0;pointer-events:none}
 dialog::backdrop{background:#0009}
 .find{display:flex;gap:8px;position:sticky;top:-16px;background:var(--panel);padding:16px 0 10px;margin-top:-16px}
@@ -154,8 +155,15 @@ function mains(){$('main').replaceChildren(...SLOT[st.slot].map(m=>new Option(m.
 $('main').onchange=e=>{st.main=e.target.value;show()};
 function subs(){$('subs').replaceChildren(...st.subs.map((s,i)=>{const d=el('div','sub'),a=el('select'),b=el('input'),w=el('small');a.id='k'+i;b.id='v'+i;w.id='w'+i;w.hidden=true;
  a.setAttribute('aria-label','副词条 '+(i+1));b.setAttribute('aria-label','数值 '+(i+1));b.type='text';b.inputMode='decimal';b.placeholder='数值';
- a.append(new Option('没有',''),...KEYS.map(k=>new Option(NAME[k],k)));a.value=s[0];b.value=s[1];
- a.onchange=()=>{s[0]=a.value;show();if(a.value&&!b.value)b.focus()};b.oninput=()=>{s[1]=b.value;later()};d.append(a,b,w);return d}))}
+ b.value=s[1];
+ a.onchange=()=>{s[0]=a.value;s[2]='';show();if(a.value&&!b.value)b.focus()};b.oninput=()=>{s[1]=b.value;later()};d.append(a,b,w);return d}))}
+// 只列出能选的副词条：和主词条一样的、别行已经选了的，都不出现
+// 换部位或主词条后撞上的那一行，回到“请选择”，数字留着；s[2] 记住原来的，换回来就恢复
+function choices(){const mk=MAINKEY[st.main],used=new Set(),free=k=>k&&k!==mk&&!used.has(k);
+ for(const s of st.subs){if(s[0]&&!free(s[0])){s[2]=s[0];s[0]=''}if(s[0])used.add(s[0])}
+ for(const s of st.subs)if(!s[0]&&free(s[2])){s[0]=s[2];s[2]='';used.add(s[0])}
+ st.subs.forEach((s,i)=>{const a=$('k'+i),l=[['',String(s[1]).trim()?'请选择':'没有'],...KEYS.filter(k=>k===s[0]||free(k)).map(k=>[k,NAME[k]])],id=l.join();
+  if(a.dataset.list!==id){a.replaceChildren(...l.map(([k,x])=>new Option(x,k)));a.dataset.list=id}a.value=s[0]})}
 $('clear').onclick=()=>{old=JSON.stringify(st.subs);st.subs=[0,1,2,3].map(()=>['','']);subs();show()};
 $('undo').onclick=()=>{if(old){st.subs=JSON.parse(old);old=null;subs();show()}};
 $('pick').onclick=()=>{$('q').value='';list();$('dlg').showModal()};$('shut').onclick=()=>$('dlg').close();
@@ -178,18 +186,17 @@ function ask(p,done){const id=++num;clearTimeout(slow);slow=setTimeout(()=>{if(i
 $('more').onclick=()=>{all=!all;if(last)paint(...last)};
 let last=null;
 const later=()=>{clearTimeout(typing);typing=setTimeout(show,180)};
-function read(){const seen=new Set(),out=[];let bad=false;const total=(st.level===20?6:Math.floor(st.level/4)+1);
+function read(){const out=[];let bad=false,wait=false;const total=(st.level===20?6:Math.floor(st.level/4)+1);
  st.subs.forEach(([k,v],i)=>{const w=$('w'+i);let m='';const n=parseFloat(String(v).replace(/[%,，\s]/g,''));
-  if(k&&k===MAINKEY[st.main])m='副词条不会和主词条一样';else if(k&&seen.has(k))m='这个副词条重复了';
-  else if(k&&String(v).trim()&&!(n>0))m='请填数字';else if(k&&n>MAX[k]*total*1.012+.05)m=`+${st.level} 最多大约 ${(MAX[k]*total).toFixed(k==='em'||k==='atk'||k==='hp'||k==='def'?0:1)}，请检查数字或等级`;
+  if(k&&String(v).trim()&&!(n>0))m='请填数字';else if(k&&n>MAX[k]*total*1.012+.05)m=`+${st.level} 最多大约 ${(MAX[k]*total).toFixed(k==='em'||k==='atk'||k==='hp'||k==='def'?0:1)}，请检查数字或等级`;
   else if(k&&n>0&&n<MAX[k]*.7*.98-.05)m=`最少大约 ${(MAX[k]*.7).toFixed(k==='em'||k==='atk'||k==='hp'||k==='def'?0:1)}，请检查数字`;
-  if(k)seen.add(k);w.textContent=m;w.hidden=!m;if(m)bad=true;else if(k&&n>0)out.push([k,n])});return{out,bad}}
-function show(){clearTimeout(typing);$('pimg').src=DATA.img[st.set];$('pname').textContent=st.set;$('undo').disabled=!old;
+  const tip=!k&&String(v).trim()?'这个数字是哪个副词条？':'';w.textContent=m||tip;w.className=tip?'tip':'';w.hidden=!m&&!tip;if(tip)wait=true;if(m)bad=true;else if(k&&n>0)out.push([k,n])});return{out,bad,wait}}
+function show(){clearTimeout(typing);choices();$('pimg').src=DATA.img[st.set];$('pname').textContent=st.set;$('undo').disabled=!old;
  try{localStorage.setItem('artifact-calc-1',JSON.stringify(st))}catch(e){}
- const {out,bad}=read(),V=$('verdict'),need=st.level===20?4:3;
+ const {out,bad,wait}=read(),V=$('verdict'),need=st.level===20?4:3;
  const set=(t,c,w)=>{V.textContent=t;V.className=c;$('why').textContent=w};
  const cv=out.reduce((a,[k,v])=>a+(k==='cr'?v*2:k==='cd'?v:0),0);$('n3').textContent=cv.toFixed(1);
- if(bad||out.length<need){num++;clearTimeout(slow);last=null;set(bad?'数字有点不对':'还差副词条','maybe',bad?'请看副词条下面红色的提示。':`填好 ${need} 个副词条就会出结果。`);$('n1').textContent=$('n2').textContent='–';$('l1').textContent='胜过同类';$('wt').textContent='';$('who').replaceChildren();$('more').hidden=true;return}
+ if(bad||wait||out.length<need){num++;clearTimeout(slow);last=null;set(bad?'数字有点不对':'还差副词条','maybe',bad?'请看副词条下面红色的提示。':wait?'有个数字还没选是哪个副词条，选好就会出结果。':`填好 ${need} 个副词条就会出结果。`);$('n1').textContent=$('n2').textContent='–';$('l1').textContent='胜过同类';$('wt').textContent='';$('who').replaceChildren();$('more').hidden=true;return}
  const p={set:st.set,slot:st.slot,main:st.main,level:st.level,subs:out};ask(p,r=>{last=[r,p];paint(r,p)})}
 function paint(r,p){const V=$('verdict'),set=(t,c,w)=>{V.textContent=t;V.className=c;$('why').textContent=w};
  const top=r.inSet[0],o=r.off[0],lead=top&&(top.lv||!o)?top:o||top,shown=r.left&&lead===top&&r.core?r.chance:lead?lead.pct:0,nm=p.main.replace('百分比','%');
